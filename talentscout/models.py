@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from pydantic import (
     BaseModel,
     Field,
+    SecretStr,
     StringConstraints,
     computed_field,
     field_validator,
@@ -34,6 +35,14 @@ CURRENCIES = {
 }
 Confidence = Literal["High", "Medium", "Low"]
 JobTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+
+
+class LiveCredentials(BaseModel):
+    """Short-lived provider credentials held outside the graph's checkpoint state."""
+
+    google_api_key: SecretStr = Field(min_length=1, max_length=512)
+    adzuna_app_id: SecretStr = Field(min_length=1, max_length=128)
+    adzuna_app_key: SecretStr = Field(min_length=1, max_length=512)
 
 
 class Clarity(BaseModel):

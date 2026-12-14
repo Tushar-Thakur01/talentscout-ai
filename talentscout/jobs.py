@@ -11,7 +11,7 @@ import httpx
 from langchain_core.tools import tool
 from pydantic import ValidationError
 
-from .models import CURRENCIES, Posting, Search
+from .models import CURRENCIES, LiveCredentials, Posting, Search
 from .pay import known_period
 
 
@@ -157,15 +157,19 @@ def retry_delay(response, attempt):
     return max(0, delay)
 
 
-def fetch(args, client, retries=2):
-    credentials = {
-        k: os.getenv(v) for k, v in [("app_id", "ADZUNA_APP_ID"), ("app_key", "ADZUNA_APP_KEY")]
-    }
-    if not all(credentials.values()):
+def fetch(args, client, retries=2, credentials: LiveCredentials | None = None):
+    if credentials is None:
+        auth = {"app_id": os.getenv("ADZUNA_APP_ID"), "app_key": os.getenv("ADZUNA_APP_KEY")}
+    else:
+        auth = {
+            "app_id": credentials.adzuna_app_id.get_secret_value(),
+            "app_key": credentials.adzuna_app_key.get_secret_value(),
+        }
+    if not all(auth.values()):
         raise ProviderError("Set ADZUNA_APP_ID and ADZUNA_APP_KEY for live searches.")
     path = f"https://api.adzuna.com/v1/api/jobs/{args.country}/search/{args.page}"
     params = dict(
-        **credentials,
+        **auth,
         what=args.query,
         where=args.location,
         results_per_page=args.results_per_page,
@@ -221,7 +225,7 @@ def fixture(args, now, size):
     return rows
 
 
-def jobs_tool(demo, now, size=60, transport=None):
+def jobs_tool(demo, now, size=60, transport=None, credentials: LiveCredentials | None = None):
     @tool("search_jobs", args_schema=Search)
     def search_jobs(**kwargs):
         """Retrieve one page of jobs within the approved geographic scope."""
@@ -237,7 +241,9 @@ def jobs_tool(demo, now, size=60, transport=None):
                 follow_redirects=False,
             ) as client:
                 retries = max(0, min(2, int(os.getenv("MAX_HTTP_RETRIES", "2"))))
-                data = fetch(args, client, retries=retries)
+                if credentials is not None:
+                    retries = 0
+                data = fetch(args, client, retries=retries, credentials=credentials)
             raw = len(data["results"])
             rows = [p for row in data["results"] if (p := normalize(row, args.country, now))]
             total = data.get("count")

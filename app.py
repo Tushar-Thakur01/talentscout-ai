@@ -9,7 +9,7 @@ from langgraph.types import Command
 
 from talentscout.graph import build, config, inputs
 from talentscout.jobs import ProviderError
-from talentscout.models import CURRENCIES, Plan
+from talentscout.models import CURRENCIES, LiveCredentials, Plan
 from talentscout.report import markdown
 
 st.set_page_config(page_title="TalentScout AI", page_icon="◉", layout="wide")
@@ -31,6 +31,11 @@ def advance(value):
                     session.events.append(entry)
                     progress.write(entry)
         progress.update(label="Graph checkpoint saved", state="complete")
+    snapshot = session.graph.get_state(session.cfg)
+    if not snapshot.interrupts:
+        session.finished = snapshot.values
+        session.pop("graph", None)
+        session.pop("cfg", None)
 
 
 def clear_preferences():
@@ -44,9 +49,7 @@ st.caption("Evidence-Backed Talent Market Intelligence")
 with st.sidebar:
     st.header("Research settings")
     live_allowed = os.getenv("ENABLE_LIVE_UI", "false").lower() == "true"
-    mode = st.radio("Data source", ["Demo", "Live"] if live_allowed else ["Demo"])
-    if not live_allowed:
-        st.caption("For private live use, set ENABLE_LIVE_UI=true and configure provider keys.")
+    mode = st.radio("Data source", ["Demo", "Live"])
     item = session.store.get(("preferences", session.user), "settings")
     defaults = item.value if item else {}
     currencies = ["Local currency", *sorted(set(CURRENCIES.values()))]
@@ -88,7 +91,9 @@ def use_example():
 
 st.selectbox("Example request", examples, key="example", on_change=use_example)
 request = st.text_area("Hiring request", key="request_text", value=examples[0], max_chars=2000)
-if st.button("Start analysis", type="primary"):
+
+
+def start_analysis(credentials=None):
     try:
         demo = mode == "Demo"
         prefs = {
@@ -98,17 +103,43 @@ if st.button("Start analysis", type="primary"):
             "arrangement": arrangement,
         }
         state = inputs(request, demo, session.user, prefs, approval, remember)
-        session.graph = build(demo, session.store)
+        session.graph = build(demo, session.store, credentials=credentials)
         session.cfg = config(state)
+        session.pop("finished", None)
         session.events = []
         advance(state)
     except (ProviderError, ValueError, ImportError) as e:
         st.error(str(e))
-if "cfg" not in session:
+
+
+def visitor_live_form():
+    with st.form("live-credentials", clear_on_submit=True):
+        st.caption("Use your own Gemini and Adzuna credentials for this search.")
+        google_key = st.text_input("Gemini API key", type="password", max_chars=512)
+        adzuna_id = st.text_input("Adzuna application ID", type="password", max_chars=128)
+        adzuna_key = st.text_input("Adzuna application key", type="password", max_chars=512)
+        if st.form_submit_button("Start analysis", type="primary"):
+            values = (google_key.strip(), adzuna_id.strip(), adzuna_key.strip())
+            if not all(values):
+                st.error("Enter all three provider credentials to run a live search.")
+            else:
+                start_analysis(
+                    LiveCredentials(
+                        google_api_key=values[0], adzuna_app_id=values[1], adzuna_app_key=values[2]
+                    )
+                )
+
+
+if mode == "Live" and not live_allowed:
+    visitor_live_form()
+elif st.button("Start analysis", type="primary"):
+    start_analysis()
+
+snap = session.graph.get_state(session.cfg) if "cfg" in session else None
+r = snap.values if snap else session.get("finished")
+if r is None:
     st.stop()
-snap = session.graph.get_state(session.cfg)
-r = snap.values
-if snap.interrupts:
+if snap and snap.interrupts:
     pause = snap.interrupts[0].value
     with st.form(f"pause-{r['run_id']}-{len(r['answers'])}-{pause['kind']}"):
         if pause["kind"] == "clarification":
@@ -133,6 +164,10 @@ if snap.interrupts:
                 st.rerun()
             except ValueError:
                 st.error("Check the edited plan fields and allowed ranges.")
+    if pause["kind"] == "clarification" and st.button("Cancel search"):
+        session.pop("graph", None)
+        session.pop("cfg", None)
+        st.rerun()
 if r.get("brief"):
     b = r["brief"]
     st.divider()
@@ -252,7 +287,7 @@ if r.get("brief"):
         "application/json",
     )
     cols[1].download_button("Download Markdown brief", markdown(b), "brief.md", "text/markdown")
-elif not snap.interrupts:
+elif not snap or not snap.interrupts:
     st.warning(r["status"])
     for msg in r["warnings"]:
         st.write(msg)

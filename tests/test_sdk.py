@@ -1,19 +1,33 @@
 """Exercise the real LangChain Gemini request builder and response parser offline."""
 
+from collections import deque
+
 import httpx
+import pytest
 from google.genai import types
 from google.genai.models import Models
 
 from talentscout.graph import build, config, inputs
-from talentscout.models import Batch, Clarity, Editorial, Finding, Plan
+from talentscout.models import Batch, Clarity, Editorial, Finding, LiveCredentials, Plan
 
 
-def test_gemini_sdk_boundary(monkeypatch):
+@pytest.mark.parametrize("session_keys", [False, True])
+def test_gemini_sdk_boundary(monkeypatch, session_keys):
     monkeypatch.setenv("GOOGLE_API_KEY", "offline-test")
     monkeypatch.setenv("ADZUNA_APP_ID", "offline-test")
     monkeypatch.setenv("ADZUNA_APP_KEY", "offline-test")
     monkeypatch.setenv("LLM_REQUESTS_PER_MINUTE", "1000")
     monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setattr("talentscout.providers._times", deque(maxlen=0))
+    credentials = (
+        LiveCredentials(
+            google_api_key="visitor-gemini",
+            adzuna_app_id="visitor-jobs-id",
+            adzuna_app_key="visitor-jobs-key",
+        )
+        if session_keys
+        else None
+    )
     replies = iter(
         [
             Clarity(role="Accountant", location="London", country="gb"),
@@ -49,6 +63,7 @@ def test_gemini_sdk_boundary(monkeypatch):
     modes = []
 
     def respond(self, *, model, contents, config):
+        assert self._api_client.api_key == ("visitor-gemini" if session_keys else "offline-test")
         reply = next(replies)
         if isinstance(reply, dict):
             assert config.tools and config.tools[0].function_declarations[0].name == "search_jobs"
@@ -69,6 +84,8 @@ def test_gemini_sdk_boundary(monkeypatch):
     monkeypatch.setattr(Models, "generate_content", respond)
 
     def jobs(req):
+        assert req.url.params["app_id"] == ("visitor-jobs-id" if session_keys else "offline-test")
+        assert req.url.params["app_key"] == ("visitor-jobs-key" if session_keys else "offline-test")
         assert req.url.params["what"] == "Financial Accountant"
         assert req.headers["Accept"] == "application/json"
         assert req.url.params["full_time"] == req.url.params["permanent"] == "1"
@@ -91,7 +108,10 @@ def test_gemini_sdk_boundary(monkeypatch):
         )
 
     state = inputs("Accountant, London", False, prefs={"target": 1})
-    r = build(False, transport=httpx.MockTransport(jobs)).invoke(state, config(state))
+    cfg = config(state)
+    graph = build(False, transport=httpx.MockTransport(jobs), credentials=credentials)
+    r = graph.invoke(state, cfg)
     assert modes == ["schema", "schema", "tool", "schema", "schema"], (r["status"], r["warnings"])
     assert r["brief"]["compensation"]["median"] == 50000
     assert r["brief"]["notes"]["model_calls"] == 5
+    assert "visitor-" not in repr(graph.get_state(cfg).values)

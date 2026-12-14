@@ -160,3 +160,17 @@ def test_ui_clear_preferences_resets_visible_fields(monkeypatch):
     assert app.selectbox(key="report_currency").value == "Local currency"
     assert app.number_input(key="target_postings").value == 50
     assert app.text_input(key="work_arrangement").value == ""
+
+
+def test_public_dashboard_live_form_requires_credentials(monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setenv("ENABLE_LIVE_UI", "false")
+    app = AppTest.from_file("../app.py", default_timeout=30).run()
+    app.radio[0].set_value("Live").run()
+    for label in ("Gemini API key", "Adzuna application ID", "Adzuna application key"):
+        widget = next(item for item in app.text_input if item.label == label)
+        assert widget.proto.type == widget.proto.PASSWORD
+    next(b for b in app.button if b.label == "Start analysis").click().run()
+    assert any("Enter all three" in alert.value for alert in app.error)
+    assert "cfg" not in app.session_state

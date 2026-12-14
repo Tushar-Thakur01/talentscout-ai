@@ -13,7 +13,7 @@ from langgraph.types import Send, interrupt
 from pydantic import ValidationError
 
 from .jobs import ProviderError, canonical_url, jobs_tool
-from .models import CURRENCIES, Batch, Clarity, Plan, Search
+from .models import CURRENCIES, Batch, Clarity, LiveCredentials, Plan, Search
 from .providers import Demo, Live
 from .report import make_brief
 
@@ -129,15 +129,27 @@ def collected_this_attempt(s: State) -> int:
     )
 
 
-def build(demo=True, store=None, model=None, size=None, transport=None):
+def build(
+    demo=True,
+    store=None,
+    model=None,
+    size=None,
+    transport=None,
+    *,
+    credentials: LiveCredentials | None = None,
+):
     if (
         not demo
         and model is None
+        and credentials is None
         and not all(os.getenv(k) for k in ("ADZUNA_APP_ID", "ADZUNA_APP_KEY"))
     ):
         raise ProviderError("Set ADZUNA_APP_ID and ADZUNA_APP_KEY before starting live research.")
     store = store if store is not None else InMemoryStore()
-    model = model or (Demo() if demo else Live())
+    model = model or (Demo() if demo else Live(credentials.google_api_key if credentials else None))
+    jobs_limit = min(40, int(os.getenv("MAX_TOOL_CALLS", "12")))
+    if credentials is not None:
+        jobs_limit = min(jobs_limit, 5)
     g = StateGraph(State)
 
     def intake(s):
@@ -213,13 +225,15 @@ def build(demo=True, store=None, model=None, size=None, transport=None):
         fixture_count = size
         if fixture_count is None:
             fixture_count = 12 if "texas" in s["request"].casefold() else 300
-        return jobs_tool(demo, datetime.fromisoformat(s["now"]), fixture_count, transport)
+        return jobs_tool(
+            demo, datetime.fromisoformat(s["now"]), fixture_count, transport, credentials
+        )
 
     def select(s):
         if (
             s["stopped"]
             or s["raw"] >= min(300, int(os.getenv("MAX_POSTINGS", "300")))
-            or len(s["history"]) >= min(40, int(os.getenv("MAX_TOOL_CALLS", "12")))
+            or len(s["history"]) >= jobs_limit
         ):
             return {"pending": {}, "stopped": True}
         try:
@@ -381,7 +395,7 @@ def build(demo=True, store=None, model=None, size=None, transport=None):
             not s["stopped"]
             and count < min(s["minimum"], s["plan"]["target"])
             and s["retry"] < min(2, int(os.getenv("MAX_SEARCH_RETRIES", "2")))
-            and len(s["history"]) < int(os.getenv("MAX_TOOL_CALLS", "12"))
+            and len(s["history"]) < jobs_limit
         ):
             return "broaden"
         return "report"

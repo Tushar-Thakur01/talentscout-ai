@@ -8,3 +8,5 @@ textColor = "#17243a"
 headless = true
 [browser]
 gatherUsageStats = false
+[client]
+showErrorDetails = "none"

@@ -6,6 +6,7 @@ from collections import deque
 
 from langchain_core.messages import AIMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
+from pydantic import SecretStr
 
 from .jobs import ProviderError
 from .models import Batch, Clarity, Editorial, Finding, Plan
@@ -41,20 +42,21 @@ def local_model():
 
 
 class Live:
-    def __init__(self):
-        self.local = os.getenv("LLM_PROVIDER", "gemini") == "ollama"
+    def __init__(self, google_api_key: SecretStr | None = None):
+        self.local = google_api_key is None and os.getenv("LLM_PROVIDER", "gemini") == "ollama"
         self.model_name = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
         if self.local:
             self.model = local_model()
             self.model_name = os.getenv("OLLAMA_MODEL", "qwen3:4b")
         else:
-            if self.model_name not in FREE_MODELS or not os.getenv("GOOGLE_API_KEY"):
+            api_key = google_api_key if google_api_key is not None else os.getenv("GOOGLE_API_KEY")
+            if self.model_name not in FREE_MODELS or not api_key:
                 raise ProviderError(
                     "Configure a supported free-tier model and GOOGLE_API_KEY on an unbilled project."
                 )
             self.model = ChatGoogleGenerativeAI(
                 model=self.model_name,
-                api_key=os.environ["GOOGLE_API_KEY"],
+                api_key=api_key,
                 vertexai=False,
                 max_retries=1,
                 timeout=60,
@@ -62,6 +64,9 @@ class Live:
             )
         self.count = 0
         self.budget = int(os.getenv("MAX_LLM_CALLS_PER_RUN", "25"))
+        self.visitor_credentials = google_api_key is not None
+        if self.visitor_credentials:
+            self.budget = min(self.budget, 10)
         self.quota = False
         self.guard = threading.RLock()
         self.limit = threading.BoundedSemaphore(max(1, int(os.getenv("MAX_CONCURRENCY", "2"))))
@@ -77,9 +82,10 @@ class Live:
                 now = time.monotonic()
                 while _times and now - _times[0] >= 60:
                     _times.popleft()
-                if self.local or len(_times) < max(
-                    1, int(os.getenv("LLM_REQUESTS_PER_MINUTE", "5"))
-                ):
+                rpm = max(1, int(os.getenv("LLM_REQUESTS_PER_MINUTE", "5")))
+                if self.visitor_credentials:
+                    rpm = min(rpm, 4)
+                if self.local or len(_times) < rpm:
                     if not self.local:
                         _times.append(now)
                     self.count += 1
@@ -110,7 +116,10 @@ class Live:
                             self.quota = True
                             if self.local:
                                 continue
-                            if os.getenv("ENABLE_OLLAMA_FALLBACK", "false").lower() == "true":
+                            if (
+                                not self.visitor_credentials
+                                and os.getenv("ENABLE_OLLAMA_FALLBACK", "false").lower() == "true"
+                            ):
                                 self.model = local_model()
                                 self.local = self.used_fallback = True
                                 self.model_name = os.getenv("OLLAMA_MODEL", "qwen3:4b")
