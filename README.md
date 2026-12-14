@@ -1,108 +1,125 @@
 # TalentScout AI
 
-**Evidence-Backed Talent Market Intelligence**
+TalentScout turns a hiring request into a market brief backed by job postings. Enter a role and location to see who is hiring, what employers disclose about pay, and which skills recur. If the request is vague, TalentScout asks a question and resumes the same run after you answer.
 
-A recruitment lead can enter a role and location, resolve ambiguity, and get a brief showing who is hiring, how recently they advertised, which skills recur, and what the disclosed pay supports. Every insight carries its supporting posting IDs. The dashboard, command line and sample generator use the same checkpointed graph.
+[Open the hosted app](https://tushar-thakur01-talentscout-ai-app-5tedty.streamlit.app/) · [Read the one-page technical write-up](docs/writeup.md) · [View the architecture and state](docs/architecture.md) · [See GitHub test results](https://github.com/Tushar-Thakur01/talentscout-ai/actions)
 
-## Quick start
+## Try it in the browser
 
-Use Python 3.12. From the repository root in PowerShell:
+1. [Open TalentScout](https://tushar-thakur01-talentscout-ai-app-5tedty.streamlit.app/) and keep **Demo** selected. Demo works without API keys and uses labeled synthetic postings.
+2. Enter **Data Analyst, Bangalore** and select **Start analysis**. The graph goes straight to research.
+3. Try **Engineer, Texas** next. When the graph pauses, enter **Mid-level Software Engineer, Austin, Texas** and select **Resume analysis**. Turn on **Review search plan** to approve, edit, or cancel the plan before fetching.
+4. Open **Evidence explorer** to inspect the postings behind a finding. Download the brief as **JSON** or **Markdown**.
+
+For real-time postings, choose **Live** and enter your Gemini API key and Adzuna application ID and key in the masked fields. Each run uses the visitor's own quota. Keys stay outside the graph checkpoint and exports, and the dashboard clears the fields after submission. Use a Gemini Developer API project with billing disabled. [Get a Gemini key](https://aistudio.google.com/api-keys) · [Register for Adzuna](https://developer.adzuna.com/signup)
+
+## Assessment deliverables
+
+| Deliverable | Where to find it |
+|---|---|
+| Public repository | [Source on GitHub](https://github.com/Tushar-Thakur01/talentscout-ai) and [.env.example](.env.example) |
+| Clear sample | **Data Analyst, Bangalore**. No clarification. [Markdown](samples/demo/clear_request/brief.md) · [JSON](samples/demo/clear_request/brief.json) |
+| Ambiguous sample | **Engineer, Texas**. Pauses and resumes as an Austin software engineering search. [Questions and answer](samples/demo/ambiguous_request/clarification.json) · [Markdown](samples/demo/ambiguous_request/brief.md) · [JSON](samples/demo/ambiguous_request/brief.json) |
+| One-page write-up | [Architecture, human review, failure modes, and next steps](docs/writeup.md) |
+| Walkthrough | The 2–3 minute screen-recorded walkthrough is a separate submission item. |
+| Hosted application | [Streamlit dashboard](https://tushar-thakur01-talentscout-ai-app-5tedty.streamlit.app/) |
+
+The checked-in samples use synthetic fixtures so reviewers can reproduce both flows without keys. Both scenarios also passed authenticated Gemini and Adzuna tests. The Bangalore check fetched and analyzed five postings. The Texas check resumed on the same thread, retrieved five Austin postings, and analyzed one as relevant. These small samples verify the workflow. Full live exports remain local under Git-ignored paths. [Adzuna API terms](https://developer.adzuna.com/docs/terms_of_service)
+
+## How it works
+
+```mermaid
+flowchart TD
+    A["Enter role and location"] --> B{"Clear enough to search?"}
+    B -->|No| C["Pause for clarification"]
+    C -->|Resume same thread| B
+    B -->|Yes| D["Plan titles, location, and dates"]
+    D --> E["Optional plan approval"]
+    E -->|Approve or skip| F["Fetch and deduplicate postings"]
+    E -->|Cancel| Z["End run"]
+    F --> G["Analyze new postings in parallel"]
+    G --> H{"Enough relevant evidence?"}
+    H -->|Too few, retries remain| I["Broaden approved titles"]
+    I --> F
+    H -->|Enough or retries exhausted| J["Validate and export market brief"]
+```
+
+| Feature | Implementation |
+|---|---|
+| Explicit decision points | A typed LangGraph `StateGraph` stores the request, plan, postings, and findings. Conditional edges choose whether to ask for clarification and whether to broaden the search. |
+| Human review | `interrupt()` pauses for clarification or optional plan approval. `Command(resume=...)` resumes the same thread through a checkpointer. Two inconclusive answers end the run with a request for more detail. |
+| Real jobs tool | Gemini chooses approved title variants and pages through a LangChain `@tool` bound to Adzuna. The graph validates the arguments, removes duplicate postings, and permits at most two title expansions within scope. |
+| Batched analysis | LangGraph `Send` dispatches unseen postings to parallel workers. Results merge by posting ID before Python computes counts and percentiles. The offline test suite exercises 250 unique postings in nine batches. |
+| Structured evidence | Pydantic validates the brief and checks supporting posting IDs. JSON and Markdown render from the same validated data. |
+| Errors and preferences | Bounded retries handle malformed model responses and temporary provider errors. Partial evidence remains available with warnings. A LangGraph Store carries opted-in settings across runs in the browser session. |
+
+See the [node and state reference](docs/architecture.md) for the full graph and field definitions.
+
+## What the brief contains
+
+- **Summary and demand** cover the role, location, relevant postings, recent activity, and leading employers in the sample.
+- **Compensation** reports the median, middle 50 percent, and share of ads disclosing pay. Comparable advertised pay is annualized within the reporting currency. Predicted pay, unknown periods, and different currencies stay outside the salary range.
+- **Skills and recommendations** count each normalized skill once per posting and suggest a posting title, salary band where supported, and skills to emphasize.
+- **Evidence and outlook** attach posting IDs, a count, and High, Medium, or Low confidence to each insight. The brief selects one outlook from Favourable, Competitive, or Hard to fill with a one-line reason.
+- **Run notes** record clarification, assumptions, search attempts, posting totals, and warnings.
+
+The default **High** threshold requires 50 analyzed relevant ads, at least 10 supporting postings, 80% coverage, and a clean search. **Medium** requires 20 ads, 5 supporting postings, and 50% coverage. Other insights are **Low**. Coverage is measured for the evidence used by each insight, so sparse disclosed pay can lower salary confidence even when there are many postings.
+
+[Read about confidence, coverage, and pay normalization](docs/limitations.md) · [See the statistics and evidence logic](talentscout/report.py)
+
+## Run locally
+
+Use **Python 3.12**. On Windows PowerShell:
 
 ```powershell
-python -m pip install --user uv
-python -m uv venv --python 3.12
-python -m uv pip install --python .venv/Scripts/python.exe -r requirements.txt
+git clone https://github.com/Tushar-Thakur01/talentscout-ai.git
+cd talentscout-ai
+py -3.12 -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
 .\.venv\Scripts\python -m streamlit run app.py
 ```
 
-If Python 3.12 is already registered with the Windows launcher, the standard-library alternative is `py -3.12 -m venv .venv` followed by `.venv/Scripts/python -m pip install -r requirements.txt`. On macOS or Linux use `python3.12 -m venv .venv` and `.venv/bin/python` for subsequent commands. Open the local address printed by Streamlit.
+If Python 3.12 is managed with uv, use `uv venv --python 3.12` and `uv pip install --python .venv/Scripts/python.exe -r requirements.txt`. On macOS or Linux, use `python3.12 -m venv .venv` and `.venv/bin/python` for the commands below. Open the local URL printed by Streamlit.
 
-Start with **Engineer, Texas**, answer **Mid-level Software Engineer, Austin, Texas**, and optionally review the search plan. The synthetic Texas example exercises a thin market and two broadening attempts. Other demo locations include Bangalore, London and New York. A target of 250 exercises parallel analysis. Demo mode requires zero credentials and makes zero provider requests. Arbitrary role/location interpretation in supported countries uses live mode.
+### Command line and tests
 
-## Command line and exports
-
-After activating the environment, run:
+After activating the virtual environment:
 
 ```shell
 python -m talentscout.cli --demo --request "Data Analyst, Bangalore" --out exports/analyst
 python -m talentscout.cli --demo --approve --request "Engineer, Texas"
 python -m scripts.generate_samples
-python -m pytest -q
+python -m pytest -q -m "not live"
 python -m ruff check .
 ```
 
-[Clear example](samples/demo/clear_request/brief.md) · [Ambiguous example](samples/demo/ambiguous_request/brief.md) · [Clarification transcript](samples/demo/ambiguous_request/clarification.json)
+GitHub Actions runs the offline suite and regenerates the demo examples. The live tests use real provider calls and require explicit opt-in.
 
-The sample directories include the request, JSON and Markdown briefs, evidence and run notes. Synthetic sources are labeled throughout. The JSON retains all supporting IDs. Markdown shows the first four per insight. The UI allows filtering by insight, employer, skill or title. CSV export is available for fixture evidence.
+### Local live mode
 
-## Live setup at zero cost
-
-1. Create a Gemini Developer API key in a Google AI Studio **free-tier project with billing disabled**. Confirm the model and account quota in AI Studio. The app cannot control a billing-enabled account. The default is `gemini-3.5-flash-lite`. The configurable allowlist also includes `gemini-3.1-flash-lite`. Free-tier data may be used to improve Google's products. Use nonconfidential hiring requests and data appropriate to the provider terms. [AI Studio keys](https://aistudio.google.com/api-keys) · [Pricing](https://ai.google.dev/gemini-api/docs/pricing) · [Model capabilities](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite) · [Rate limits](https://ai.google.dev/gemini-api/docs/rate-limits)
-2. Register with Adzuna using accurate contact, organization and intended-use information. The published terms describe a free evaluation key without payment details. Access is discretionary and account-specific limits appear in the developer account. Commercial analysis needs written agreement. Use personal assessment runs within those terms. Keep live artifacts local until redistribution and attribution requirements have been checked. [Registration](https://developer.adzuna.com/signup) · [Terms](https://developer.adzuna.com/docs/terms_of_service) · [Endpoint schema and country list](https://developer.adzuna.com/swagger/spec/test2.json)
-3. In the public dashboard, select **Live** and enter all three credentials in the masked fields. The visitor supplies the credentials for each run. For local CLI use, copy `.env.example` to `.env` and set `GOOGLE_API_KEY`, `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`, then use `--live`. To let a private dashboard read those credentials, set `ENABLE_LIVE_UI=true` and restart the process.
-4. Run the commands below when ready to use free quota. The two live smoke cases are separately gated by `AUTHORIZE_LIVE_TEST=yes` and each allows one Adzuna request. Optionally set `LIVE_SAMPLE_OUTPUT=samples/live/assessment-check` to save the verified low-volume runs. Live evidence goes to ignored directories.
+Copy [.env.example](.env.example) to a local `.env` and set `GOOGLE_API_KEY`, `ADZUNA_APP_ID`, and `ADZUNA_APP_KEY`. The `.env` file is ignored by Git. Run:
 
 ```shell
 python -m talentscout.cli --live --request "Data Analyst, Bangalore" --out exports/live-analyst
-python -m scripts.generate_samples --live
-python -m pytest -m live -q
 ```
 
-Live search covers the 19 configured country codes: at, au, be, br, ca, ch, de, es, fr, gb, in, it, mx, nl, nz, pl, sg, us and za. Source data and advert links come from [The Adzuna API](https://www.adzuna.co.uk).
+Set `AUTHORIZE_LIVE_TEST=yes` before running `python -m pytest -m live -q`. Each live case allows one Adzuna request. Set `LIVE_SAMPLE_OUTPUT=samples/live/assessment-check` if you also want local copies of the validated outputs. Hosted public live runs allow up to five Adzuna requests with automatic retries disabled. Provider quotas depend on the account. [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing) · [Rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) · [Adzuna documentation](https://developer.adzuna.com/overview)
 
-## Graph and budgets
+[Deployment and private live settings](docs/deployment.md) · [Pinned dependencies](requirements.txt)
 
-```mermaid
-flowchart TD
-    Start --> intake --> assess
-    assess -->|Ambiguous| questions --> clarify -->|Same-thread resume| assess
-    assess -->|Still vague after two answers| need_information --> End
-    assess -->|Clear| plan_search
-    assess -->|Provider failure| End
-    plan_search -->|Planning failure| End
-    plan_search -->|Review enabled| approve
-    approve -->|Cancel or invalid| End
-    approve -->|Approved| select_tool
-    plan_search -->|Review disabled| select_tool
-    select_tool -->|Validated call| execute_tool
-    execute_tool -->|More pages possible| select_tool
-    execute_tool -->|Target or service stop| prepare_batches
-    select_tool -->|Finished or budget reached| prepare_batches
-    prepare_batches -->|Send each unseen batch| analyze_batch --> sample_size
-    prepare_batches -->|No unseen IDs| sample_size
-    sample_size -->|Thin evidence and retries left| broaden
-    broaden -->|Another approved synonym| select_tool
-    broaden -->|No safe expansion| report
-    sample_size -->|Enough or limit reached| report
-    report --> save_preferences --> End
-```
+## Known limitations
 
-LangGraph handles state, routing, parallel workers, checkpoints and the preference Store. LangChain binds the validated search tool and requests Pydantic model outputs. HTTPX performs scoped GET requests. Python computes the statistics. Streamlit renders the same validated report used by the CLI. Exact package versions are in `requirements.txt`.
+- Job ads provide a partial view of hiring demand. The outlook is a directional interpretation of posting activity, and the data cannot establish candidate supply or time-to-hire.
+- Compensation coverage varies. Unknown periods, predicted pay, and currency mismatches can leave too few observations for a recommended band.
+- Short ad descriptions and model interpretation can miss relevant roles, skills, or pay details. Thin samples and partial searches are flagged in the brief.
+- Checkpoints and preferences are held in memory. Reconnecting, restarting, or redeploying can clear them. Live calls also depend on provider availability and free-tier limits.
 
-The default target is 50 postings, the minimum is 20 and the initial search window is 30 days. A run permits up to 300 retrieved postings, 12 jobs tool calls and two title expansions. The default model allowance is 25 requests across intake, planning, tool selection, batch analysis and editorial review. The process shares a five-requests-per-minute cloud limiter. A run permits two concurrent workers and at most two model retries. Set `MAX_HTTP_RETRIES=0` to make at most one Adzuna HTTP request per tool invocation. `MAX_TOOL_CALLS` sets the invocation limit per run. Provider totals for overlapping searches stay separate. See [.env.example](.env.example) for settings.
+## Where to look in the code
 
-Optional local inference uses a locally installed Ollama server and model. Install `requirements-ollama.txt` after the base requirements. Set `LLM_PROVIDER=ollama` or opt into `ENABLE_OLLAMA_FALLBACK=true`. The default local model is `qwen3:4b`. Install a model yourself if desired. No model is downloaded by the application. Local inference still needs an Adzuna key for live jobs. [Ollama model](https://ollama.com/library/qwen3:4b) · [Structured output](https://docs.ollama.com/capabilities/structured-outputs)
-
-## Reading a brief
-
-- **Demand.** Retrieved, duplicate, unique, excluded, unprocessed and relevant counts answer different questions. Recent-posting windows include today and the preceding 6, 13 or 29 UTC calendar days. Employer charts omit unknown names.
-- **Pay.** An advertised range contributes its midpoint, a single bound contributes that observation. Comparable pay requires a known currency, period and explicit non-predicted indicator. Twelve months, 52 weeks, five days/week and 40 hours/week are the defaults. Currency mismatches stay outside the distribution. Provider pay without a reliable period can count toward disclosure while remaining outside the median. Quartiles use linear interpolation across the entire sample. A recommended band requires at least three comparable observations.
-- **Skills.** The model extracts posting-level required and preferred terms. The worker checks source text and filters common negations. Aliases and duplicate mentions collapse before ranking. The denominator is successfully analyzed relevant postings.
-- **Confidence.** High needs at least 50 analyzed relevant ads, ten supporting IDs, 80% relevant data coverage, and a clean search. Medium needs 20, five and 50% respectively. Sample and support cutoffs are configurable. Salary confidence uses usable pay coverage, employer observations use employer completeness, and every category is limited by extraction coverage. These are engineering heuristics.
-- **Outlook.** A small sample yields a conservative Competitive label and a thin-evidence explanation. Otherwise high recent demand across numerous employers can yield Hard to fill; concentrated, older demand can yield Favourable. Actual applicant supply, time-to-hire and competitive offers remain unknown.
-
-## Repository guide
-
-| Location | Purpose |
+| Path | Purpose |
 |---|---|
-| `app.py`, `talentscout/cli.py` | Interactive dashboard and terminal entry points |
-| `talentscout/graph.py`, `models.py` | State, node routing, interrupts, validation contracts |
-| `talentscout/providers.py`, `jobs.py` | Prompt and model integration, request limits, jobs tool and normalization |
-| `talentscout/pay.py`, `report.py` | Pay evidence, statistics, recommendations, validated JSON and Markdown |
-| `tests/`, `scripts/`, `samples/demo/` | Offline checks, authorized live smoke, reproducible fixtures |
-| `docs/` | Architecture, technical write-up, limitations, deployment |
-| `.github/workflows/`, `.streamlit/`, `Dockerfile` | CI, dashboard theme and container entry point |
-
-[Architecture and state](docs/architecture.md) ? [Technical write-up](docs/writeup.md) ? [Deployment](docs/deployment.md) ? [Limitations](docs/limitations.md)
-
-Priorities for further work are labeled relevance evaluations, persistent checkpoints with retention controls, additional licensed job sources, and candidate-supply evidence.
+| [app.py](app.py) and [CLI](talentscout/cli.py) | Dashboard and command-line entry points |
+| [graph.py](talentscout/graph.py) and [models.py](talentscout/models.py) | State, routing, interrupts, and output schemas |
+| [providers.py](talentscout/providers.py) and [jobs.py](talentscout/jobs.py) | Gemini integration, tool calling, and Adzuna normalization |
+| [pay.py](talentscout/pay.py) and [report.py](talentscout/report.py) | Pay handling, aggregation, evidence, and exports |
+| [tests](tests/) and [samples](samples/) | Verification and reproducible example runs |
