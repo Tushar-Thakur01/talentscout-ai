@@ -1,0 +1,12 @@
+.venv/
+.env
+.streamlit/secrets.toml
+*.pdf
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+.pytest-tmp/
+samples/live/
+exports/
+*.egg-info/
+*.log

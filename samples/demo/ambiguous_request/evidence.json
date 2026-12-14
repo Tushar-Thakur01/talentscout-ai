@@ -1,0 +1,350 @@
+{
+  "fixture-000": {
+    "id": "fixture-000",
+    "source": "Synthetic fixture",
+    "inferred_id": false,
+    "title": "Mid-level Software Engineer",
+    "employer": "Fixture employer 1",
+    "location": "Austin, Texas",
+    "url": null,
+    "published": "2026-12-14T00:45:28.906144Z",
+    "retrieved": "2026-12-14T00:45:28.906144Z",
+    "low": null,
+    "high": null,
+    "currency": "USD",
+    "period": "year",
+    "predicted": true,
+    "employment": null,
+    "skills": [
+      "PostgreSQL",
+      "SQL"
+    ],
+    "annual_midpoint": null,
+    "required": [
+      "SQL",
+      "Postgres"
+    ],
+    "preferred": [],
+    "seniority": null,
+    "compensation_quote": null
+  },
+  "fixture-001": {
+    "id": "fixture-001",
+    "source": "Synthetic fixture",
+    "inferred_id": false,
+    "title": "Mid-level Software Engineer",
+    "employer": "Fixture employer 2",
+    "location": "Austin, Texas",
+    "url": null,
+    "published": "2026-12-13T00:45:28.906144Z",
+    "retrieved": "2026-12-14T00:45:28.906144Z",
+    "low": 50100.0,
+    "high": 65100.0,
+    "currency": "USD",
+    "period": "year",
+    "predicted": false,
+    "employment": null,
+    "skills": [
+      "Python",
+      "SQL"
+    ],
+    "annual_midpoint": 57600.0,
+    "required": [
+      "Python",
+      "SQL"
+    ],
+    "preferred": [],
+    "seniority": null,
+    "compensation_quote": null
+  },
+  "fixture-002": {
+    "id": "fixture-002",
+    "source": "Synthetic fixture",
+    "inferred_id": false,
+    "title": "Mid-level Software Engineer",
+    "employer": "Fixture employer 3",
+    "location": "Austin, Texas",
+    "url": null,
+    "published": "2026-12-12T00:45:28.906144Z",
+    "retrieved": "2026-12-14T00:45:28.906144Z",
+    "low": 50200.0,
+    "high": 65200.0,
+    "currency": "USD",
+    "period": "year",
+    "predicted": false,
+    "employment": null,
+    "skills": [
+      "JavaScript",
+      "React"
+    ],
+    "annual_midpoint": 57700.0,
+    "required": [
+      "JavaScript",
+      "React.js"
+    ],
+    "preferred": [],
+    "seniority": null,
+    "compensation_quote": null
+  },
+  "fixture-003": {
+    "id": "fixture-003",
+    "source": "Synthetic fixture",
+    "inferred_id": false,
+    "title": "Mid-level Software Engineer",
+    "employer": "Fixture employer 4",
+    "location": "Austin, Texas",
+    "url": null,
+    "published": "2026-12-11T00:45:28.906144Z",
+    "retrieved": "2026-12-14T00:45:28.906144Z",
+    "low": 50300.0,
+    "high": 65300.0,
+    "currency": "USD",
+    "period": "year",
+    "predicted": false,
+    "employment": null,
+    "skills": [
+      "PostgreSQL",
+      "SQL"
+    ],
+    "annual_midpoint": 57800.0,
+    "required": [
+      "SQL",
+      "Postgres"
+    ],
+    "preferred": [],
+    "seniority": null,
+    "compensation_quote": null
+  },
+  "fixture-004": {
+    "id": "fixture-004",
+    "source": "Synthetic fixture",
+    "inferred_id": false,
+    "title": "Mid-level Software Engineer",
+    "employer": "Fixture employer 5",
+    "location": "Austin, Texas",
+    "url": null,
+    "published": "2026-12-10T00:45:28.906144Z",
+    "retrieved": "2026-12-14T00:45:28.906144Z",
+    "low": null,
+    "high": null,
+    "currency": "USD",
+    "period": "year",
+    "predicted": false,
+    "employment": null,
+    "skills": [
+      "Python",
+      "SQL"
+    ],
+    "annual_midpoint": null,
+    "required": [
+      "Python",
+      "SQL"
+    ],
+    "preferred": [],
+    "seniority": null,
+    "compensation_quote": null
+  },
+  "fixture-005": {
+    "id": "fixture-005",
+    "source": "Synthetic fixture",
+    "inferred_id": false,
+    "title": "Mid-level Software Engineer",
+    "employer": "Fixture employer 6",
+    "location": "Austin, Texas",
+    "url": null,
+    "published": "2026-12-09T00:45:28.906144Z",
+    "retrieved": "2026-12-14T00:45:28.906144Z",
+    "low": 50500.0,
+    "high": 65500.0,
+    "currency": "USD",
+    "period": "year",
+    "predicted": false,
+    "employment": null,
+    "skills": [
+      "JavaScript",
+      "React"
+    ],
+    "annual_midpoint": 58000.0,
+    "required": [
+      "JavaScript",
+      "React.js"
+    ],
+    "preferred": [],
+    "seniority": null,
+    "compensation_quote": null
+  },
+  "fixture-006": {
+    "id": "fixture-006",
+    "source": "Synthetic fixture",
+    "inferred_id": false,
+    "title": "Mid-level Software Engineer",
+    "employer": "Fixture employer 7",
+    "location": "Austin, Texas",
+    "url": null,
+    "published": "2026-12-08T00:45:28.906144Z",
+    "retrieved": "2026-12-14T00:45:28.906144Z",
+    "low": 50600.0,
+    "high": 65600.0,
+    "currency": "USD",
+    "period": "year",
+    "predicted": false,
+    "employment": null,
+    "skills": [
+      "PostgreSQL",
+      "SQL"
+    ],
+    "annual_midpoint": 58100.0,
+    "required": [
+      "SQL",
+      "Postgres"
+    ],
+    "preferred": [],
+    "seniority": null,
+    "compensation_quote": null
+  },
+  "fixture-007": {
+    "id": "fixture-007",
+    "source": "Synthetic fixture",
+    "inferred_id": false,
+    "title": "Mid-level Software Engineer",
+    "employer": "Fixture employer 8",
+    "location": "Austin, Texas",
+    "url": null,
+    "published": "2026-12-07T00:45:28.906144Z",
+    "retrieved": "2026-12-14T00:45:28.906144Z",
+    "low": 50700.0,
+    "high": 65700.0,
+    "currency": "USD",
+    "period": "year",
+    "predicted": true,
+    "employment": null,
+    "skills": [
+      "Python",
+      "SQL"
+    ],
+    "annual_midpoint": null,
+    "required": [
+      "Python",
+      "SQL"
+    ],
+    "preferred": [],
+    "seniority": null,
+    "compensation_quote": null
+  },
+  "fixture-008": {
+    "id": "fixture-008",
+    "source": "Synthetic fixture",
+    "inferred_id": false,
+    "title": "Mid-level Software Engineer",
+    "employer": "Fixture employer 9",
+    "location": "Austin, Texas",
+    "url": null,
+    "published": "2026-12-06T00:45:28.906144Z",
+    "retrieved": "2026-12-14T00:45:28.906144Z",
+    "low": null,
+    "high": null,
+    "currency": "USD",
+    "period": "year",
+    "predicted": false,
+    "employment": null,
+    "skills": [
+      "JavaScript",
+      "React"
+    ],
+    "annual_midpoint": null,
+    "required": [
+      "JavaScript",
+      "React.js"
+    ],
+    "preferred": [],
+    "seniority": null,
+    "compensation_quote": null
+  },
+  "fixture-009": {
+    "id": "fixture-009",
+    "source": "Synthetic fixture",
+    "inferred_id": false,
+    "title": "Mid-level Software Engineer",
+    "employer": "Fixture employer 1",
+    "location": "Austin, Texas",
+    "url": null,
+    "published": "2026-12-05T00:45:28.906144Z",
+    "retrieved": "2026-12-14T00:45:28.906144Z",
+    "low": 50900.0,
+    "high": 65900.0,
+    "currency": "USD",
+    "period": "year",
+    "predicted": false,
+    "employment": null,
+    "skills": [
+      "PostgreSQL",
+      "SQL"
+    ],
+    "annual_midpoint": 58400.0,
+    "required": [
+      "SQL",
+      "Postgres"
+    ],
+    "preferred": [],
+    "seniority": null,
+    "compensation_quote": null
+  },
+  "fixture-010": {
+    "id": "fixture-010",
+    "source": "Synthetic fixture",
+    "inferred_id": false,
+    "title": "Mid-level Software Engineer",
+    "employer": "Fixture employer 2",
+    "location": "Austin, Texas",
+    "url": null,
+    "published": "2026-12-04T00:45:28.906144Z",
+    "retrieved": "2026-12-14T00:45:28.906144Z",
+    "low": 51000.0,
+    "high": 66000.0,
+    "currency": "USD",
+    "period": "year",
+    "predicted": false,
+    "employment": null,
+    "skills": [
+      "Python",
+      "SQL"
+    ],
+    "annual_midpoint": 58500.0,
+    "required": [
+      "Python",
+      "SQL"
+    ],
+    "preferred": [],
+    "seniority": null,
+    "compensation_quote": null
+  },
+  "fixture-011": {
+    "id": "fixture-011",
+    "source": "Synthetic fixture",
+    "inferred_id": false,
+    "title": "Mid-level Software Engineer",
+    "employer": "Fixture employer 3",
+    "location": "Austin, Texas",
+    "url": null,
+    "published": "2026-12-03T00:45:28.906144Z",
+    "retrieved": "2026-12-14T00:45:28.906144Z",
+    "low": 51100.0,
+    "high": 66100.0,
+    "currency": "USD",
+    "period": "year",
+    "predicted": false,
+    "employment": null,
+    "skills": [
+      "JavaScript",
+      "React"
+    ],
+    "annual_midpoint": 58600.0,
+    "required": [
+      "JavaScript",
+      "React.js"
+    ],
+    "preferred": [],
+    "seniority": null,
+    "compensation_quote": null
+  }
+}

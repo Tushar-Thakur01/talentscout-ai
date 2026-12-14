@@ -1,0 +1,11 @@
+.git
+.venv
+.env
+.streamlit/secrets.toml
+*.pdf
+samples/live
+exports
+__pycache__
+.pytest_cache
+.pytest-tmp
+*.log

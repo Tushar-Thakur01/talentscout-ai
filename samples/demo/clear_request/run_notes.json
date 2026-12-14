@@ -1,0 +1,62 @@
+{
+  "errors": [],
+  "scope": "Bangalore",
+  "source": "Demo mode — synthetic fixture data, not live market evidence.",
+  "source_url": null,
+  "retrieved": "2026-12-14T00:45:28.812863+00:00",
+  "clarification": [],
+  "plan": {
+    "reporting_currency": null,
+    "title": "Data Analyst",
+    "variants": [
+      "Analytics Analyst",
+      "Reporting Analyst",
+      "Data Analytics Analyst"
+    ],
+    "location": "Bangalore",
+    "country": "in",
+    "days": 30,
+    "target": 50,
+    "mandatory": [],
+    "rationale": "Start with the requested title in the selected location.",
+    "assumptions": [
+      "Synthetic fixture sample."
+    ],
+    "seniority": "",
+    "arrangement": "",
+    "schedule": null,
+    "contract": null
+  },
+  "searches": [
+    {
+      "attempt": 0,
+      "args": {
+        "country": "in",
+        "query": "Data Analyst",
+        "location": "Bangalore",
+        "page": 1,
+        "results_per_page": 50,
+        "max_days_old": 30,
+        "schedule": null,
+        "contract": null
+      },
+      "raw": 50,
+      "provider_total": 300,
+      "new_unique": 50
+    }
+  ],
+  "broadening": [],
+  "assumptions": [
+    "Synthetic fixture sample."
+  ],
+  "warnings": [],
+  "failed_ids": [],
+  "model_calls": 0,
+  "model": "Fixture decision model",
+  "local_fallback": false,
+  "batches": 2,
+  "raw": 50,
+  "unique": 50,
+  "relevant": 50,
+  "analyzed": 50
+}

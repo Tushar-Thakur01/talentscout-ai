@@ -1,0 +1,10 @@
+# Reading the evidence
+
+- The live model and jobs service require separate external accounts. Offline fixtures exercise routing and reporting. They cannot establish live job coverage or model extraction accuracy.
+- Live intake handles the provider country allowlist. The deterministic demo parser recognizes a limited city/state vocabulary and expects a specific role followed by a comma and location. Demo ads, pay, employers and skills are synthetic. The Texas fixture contains twelve ads so duplicate removal and bounded broadening are visible.
+- Adzuna snippets may omit requirements present on the employer's site. The batch prompt sees at most 1,800 description characters per ad. Unknown IDs and unsupported skill names are removed. A model can still misunderstand a genuine phrase or a location.
+- Normalization keeps the provider's local-currency bounds. Missing period metadata requires a matching advertised amount and period in source text. Employer disclosure and usable annual observations therefore have different denominators. Currency conversion is disabled. Recommended bands need at least three usable observations and remain directional with thin support.
+- Dates describe when an ad was published. Expired or syndicated listings can still appear, and an employer can run several valid openings with identical titles. Fingerprint matching is conservative where identity is ambiguous. Duplicate company naming can fragment employer rankings.
+- Unknown employer/date fields reduce coverage. The outlook uses recency, employer diversity, concentration, sample size and extraction coverage. It does not estimate applications per vacancy or recruitment duration.
+- The UI stores checkpoints and selected settings in session memory. Reconnecting, restarting or redeploying may clear them. Quota throttling is process-local. Multiple deployment replicas would need a shared quota coordinator.
+- Public demo hosting uses synthetic fixtures. Review use, attribution and redistribution rights before sharing real market evidence. Live samples and local exports are ignored by Git. [Adzuna terms](https://developer.adzuna.com/docs/terms_of_service)

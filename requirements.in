@@ -1,0 +1,9 @@
+langgraph>=1,<2
+langchain-google-genai>=4,<6
+langchain-core>=1,<2
+pydantic>=2,<3
+streamlit>=1.48,<2
+httpx>=0.28,<1
+python-dotenv>=1,<2
+pytest>=8,<10
+ruff>=0.12,<1

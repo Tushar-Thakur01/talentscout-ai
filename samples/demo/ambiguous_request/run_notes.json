@@ -1,0 +1,106 @@
+{
+  "errors": [],
+  "scope": "Austin, Texas",
+  "source": "Demo mode — synthetic fixture data, not live market evidence.",
+  "source_url": null,
+  "retrieved": "2026-12-14T00:45:28.906144+00:00",
+  "clarification": [
+    {
+      "questions": [
+        "Which specific role and location should we search? Enter role, city or state (demo supports Bangalore, Austin, Texas, London and New York)."
+      ],
+      "answer": "Mid-level Software Engineer, Austin, Texas"
+    }
+  ],
+  "plan": {
+    "reporting_currency": null,
+    "title": "Mid-level Software Engineer",
+    "variants": [
+      "Software Developer",
+      "Software Development Engineer",
+      "Application Software Engineer"
+    ],
+    "location": "Austin, Texas",
+    "country": "us",
+    "days": 30,
+    "target": 50,
+    "mandatory": [],
+    "rationale": "Start with the requested title in the selected location.",
+    "assumptions": [
+      "Synthetic fixture sample."
+    ],
+    "seniority": "",
+    "arrangement": "",
+    "schedule": null,
+    "contract": null
+  },
+  "searches": [
+    {
+      "attempt": 0,
+      "args": {
+        "country": "us",
+        "query": "Mid-level Software Engineer",
+        "location": "Austin, Texas",
+        "page": 1,
+        "results_per_page": 50,
+        "max_days_old": 30,
+        "schedule": null,
+        "contract": null
+      },
+      "raw": 12,
+      "provider_total": 12,
+      "new_unique": 12
+    },
+    {
+      "attempt": 1,
+      "args": {
+        "country": "us",
+        "query": "Software Development Engineer",
+        "location": "Austin, Texas",
+        "page": 1,
+        "results_per_page": 50,
+        "max_days_old": 30,
+        "schedule": null,
+        "contract": null
+      },
+      "raw": 12,
+      "provider_total": 12,
+      "new_unique": 0
+    },
+    {
+      "attempt": 2,
+      "args": {
+        "country": "us",
+        "query": "Application Software Engineer",
+        "location": "Austin, Texas",
+        "page": 1,
+        "results_per_page": 50,
+        "max_days_old": 30,
+        "schedule": null,
+        "contract": null
+      },
+      "raw": 12,
+      "provider_total": 12,
+      "new_unique": 0
+    }
+  ],
+  "broadening": [
+    "Added title variant: Software Development Engineer. Geography and date window retained.",
+    "Added title variant: Application Software Engineer. Geography and date window retained."
+  ],
+  "assumptions": [
+    "Synthetic fixture sample."
+  ],
+  "warnings": [
+    "Sample remained below the requested minimum."
+  ],
+  "failed_ids": [],
+  "model_calls": 0,
+  "model": "Fixture decision model",
+  "local_fallback": false,
+  "batches": 1,
+  "raw": 36,
+  "unique": 12,
+  "relevant": 12,
+  "analyzed": 12
+}
